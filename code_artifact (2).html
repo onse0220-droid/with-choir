@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>위드합창단 제7회 정기연주회 중창 추천곡 접수</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter 및 Noto Sans KR 로드 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons 로드 -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.35); }
+            100% { transform: scale(1); }
+        }
+        .heart-pop {
+            animation: heartPop 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-6 px-4 sm:py-10">
+
+    <!-- 메인 컨테이너 -->
+    <div class="w-full max-w-2xl space-y-6">
+        
+        <!-- 헤더 배너 카드 -->
+        <header class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+            <div class="relative z-10">
+                <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium mb-3">
+                    <i data-lucide="music" class="w-3.5 h-3.5"></i>
+                    <span>위드합창단 제7회 정기연주회</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">혼성중창 추천곡 접수</h1>
+                <p class="text-indigo-100 text-sm sm:text-base mt-2 leading-relaxed">
+                    각 조별 추가 1곡 선정을 위한 추천곡을 받습니다.<br class="hidden sm:inline">
+                    소속 조를 선택한 뒤 곡명, 유튜브 링크, 악보(선택)를 등록해 주세요!
+                </p>
+                <div class="mt-4 pt-4 border-t border-white/15 flex flex-wrap items-center gap-4 text-xs text-indigo-100">
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="calendar" class="w-4 h-4 text-indigo-200"></i>
+                        추천 기간: 12월 19일 ~ 12월 31일
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="users" class="w-4 h-4 text-indigo-200"></i>
+                        조당 1곡 최종 선정 (지휘자님)
+                    </span>
+                    <button type="button" onclick="openShareModal()" class="ml-auto inline-flex items-center gap-1.5 bg-white text-indigo-700 hover:bg-indigo-50 px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs transition-all cursor-pointer">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                        <span>단원 공유 링크</span>
+                    </button>
+                </div>
+            </div>
+            <!-- 장식용 배경 원 -->
+            <div class="absolute -right-8 -bottom-10 w-44 h-44 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+        </header>
+
+        <!-- 상단 탭 네비게이션 (추천곡 등록 / 접수된 추천곡 목록) -->
+        <div class="bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 grid grid-cols-2 gap-1.5">
+            <button id="tab-form" onclick="switchTab('form')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>추천곡 등록하기</span>
+            </button>
+            <button id="tab-list" onclick="switchTab('list')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                <i data-lucide="list-music" class="w-4 h-4"></i>
+                <span>접수 현황 보기</span>
+                <span id="total-badge" class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+            </button>
+        </div>
+
+        <!-- 뷰 1: 추천곡 등록 폼 -->
+        <main id="view-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 fade-in">
+            <form id="songForm" class="space-y-6" novalidate>
+                
+                <!-- 1단계: 조 선택 (1조 / 2조) -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-800 mb-2">
+                        1. 소속 중창 조를 선택해 주세요 <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                        <!-- 1조 카드 버튼 -->
+                        <label class="cursor-pointer group">
+                            <input type="radio" name="team" value="1조" class="peer sr-only" required>
+                            <div class="p-4 sm:p-5 rounded-xl border-2 border-slate-200 bg-slate-50/50 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60 hover:border-indigo-300 transition-all text-center relative">
+                                <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-white border border-slate-200 flex items-center justify-center text-indigo-600 font-bold shadow-xs group-hover:scale-105 transition-transform">
+                                    1조
+                                </div>
+                                <div class="font-bold text-slate-800 text-base">혼성중창 1조</div>
+                                <div class="text-xs text-slate-500 mt-1">기확정: Rock This Town</div>
+                                <div class="absolute top-3 right-3 opacity-0 peer-checked:opacity-100 text-indigo-600 transition-opacity">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- 2조 카드 버튼 -->
+                        <label class="cursor-pointer group">
+                            <input type="radio" name="team" value="2조" class="peer sr-only" required>
+                            <div class="p-4 sm:p-5 rounded-xl border-2 border-slate-200 bg-slate-50/50 peer-checked:border-violet-600 peer-checked:bg-violet-50/60 hover:border-violet-300 transition-all text-center relative">
+                                <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-white border border-slate-200 flex items-center justify-center text-violet-600 font-bold shadow-xs group-hover:scale-105 transition-transform">
+                                    2조
+                                </div>
+                                <div class="font-bold text-slate-800 text-base">혼성중창 2조</div>
+                                <div class="text-xs text-slate-500 mt-1">기확정: Potato Chips</div>
+                                <div class="absolute top-3 right-3 opacity-0 peer-checked:opacity-100 text-violet-600 transition-opacity">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                    <p id="error-team" class="hidden text-xs text-rose-500 mt-1.5 flex items-center gap-1">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> 소속 조(1조 또는 2조)를 선택해 주세요.
+                    </p>
+                </div>
+
+                <!-- 2단계: 추천자 이름 (선택 또는 간편 기재) -->
+                <div>
+                    <label for="recommender" class="block text-sm font-bold text-slate-800 mb-1.5">
+                        2. 추천 단원 이름 <span class="text-slate-400 font-normal text-xs">(선택)</span>
+                    </label>
+                    <input type="text" id="recommender" name="recommender" placeholder="예: S 김위드 (미입력 시 익명 등록)"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                </div>
+
+                <!-- 3단계: 곡 이름 입력 -->
+                <div>
+                    <label for="songTitle" class="block text-sm font-bold text-slate-800 mb-1.5">
+                        3. 추천 곡 이름 / 작곡·편곡자 <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="songTitle" name="songTitle" placeholder="예: Sing, Sing, Sing - Arr. Philip Kern" required
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                    <p id="error-songTitle" class="hidden text-xs text-rose-500 mt-1.5 flex items-center gap-1">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> 추천할 곡 이름을 입력해 주세요.
+                    </p>
+                </div>
+
+                <!-- 4단계: 유튜브 링크 첨부 -->
+                <div>
+                    <label for="youtubeUrl" class="block text-sm font-bold text-slate-800 mb-1.5">
+                        4. 유튜브 참고 영상 링크 <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-rose-500">
+                            <i data-lucide="youtube" class="w-5 h-5"></i>
+                        </div>
+                        <input type="url" id="youtubeUrl" name="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..." required
+                            class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                    </div>
+                    <!-- 유튜브 실시간 미리보기 썸네일 영역 -->
+                    <div id="youtube-preview" class="hidden mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                        <img id="youtube-thumb" src="" alt="유튜브 썸네일" class="w-24 h-14 object-cover rounded-lg bg-slate-200 flex-shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
+                                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> 유효한 유튜브 링크가 확인되었습니다
+                            </span>
+                            <p id="youtube-link-text" class="text-xs text-slate-500 truncate mt-0.5"></p>
+                        </div>
+                    </div>
+                    <p id="error-youtubeUrl" class="hidden text-xs text-rose-500 mt-1.5 flex items-center gap-1">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> 올바른 유튜브 URL(youtube.com 또는 youtu.be)을 입력해 주세요.
+                    </p>
+                </div>
+
+                <!-- 5단계: 악보 첨부 (선택) -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-800 mb-1.5">
+                        5. 악보 파일 첨부 <span class="text-slate-400 font-normal text-xs">(악보가 있는 경우 첨부해 주세요)</span>
+                    </label>
+                    
+                    <div id="dropzone" class="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center hover:border-indigo-400 hover:bg-indigo-50/30 transition-all cursor-pointer relative">
+                        <input type="file" id="scoreFile" name="scoreFile" accept=".pdf,.png,.jpg,.jpeg,.zip,.musx,.mscz" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <div id="file-empty-state" class="space-y-1.5 pointer-events-none">
+                            <div class="w-10 h-10 mx-auto rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <i data-lucide="file-up" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-sm font-medium text-slate-700">클릭하거나 파일을 이곳에 드래그하여 악보 첨부</p>
+                            <p class="text-xs text-slate-400">PDF, 이미지(JPG/PNG) 등 지원 (실시간 공유를 위해 최대 700KB 권장)</p>
+                        </div>
+
+                        <!-- 파일 첨부 완료 시 표시 영역 -->
+                        <div id="file-selected-state" class="hidden flex items-center justify-between bg-white p-3 rounded-lg border border-indigo-200 shadow-xs text-left relative z-10">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p id="selected-file-name" class="text-sm font-semibold text-slate-800 truncate">악보파일.pdf</p>
+                                    <p id="selected-file-size" class="text-xs text-slate-500">1.2 MB</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="clearFile(event)" class="p-2 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 transition-colors" title="첨부 취소">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6단계: 추가 코멘트 (선택) -->
+                <div>
+                    <label for="comment" class="block text-sm font-bold text-slate-800 mb-1.5">
+                        6. 추천 이유 / 한마디 <span class="text-slate-400 font-normal text-xs">(선택)</span>
+                    </label>
+                    <textarea id="comment" name="comment" rows="2" placeholder="곡의 분위기나 추천하는 이유를 자유롭게 적어주세요!"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-none"></textarea>
+                </div>
+
+                <!-- 제출 버튼 -->
+                <button type="submit" id="submit-btn" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>추천곡 제출하기</span>
+                </button>
+            </form>
+        </main>
+
+        <!-- 뷰 2: 접수된 추천곡 목록 현황 -->
+        <section id="view-list" class="hidden space-y-4 fade-in">
+            <!-- 필터 및 정렬, 내보내기 바 -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-1.5">
+                    <button onclick="filterSongs('ALL')" id="filter-ALL" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white transition-all">전체</button>
+                    <button onclick="filterSongs('1조')" id="filter-1조" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all">1조</button>
+                    <button onclick="filterSongs('2조')" id="filter-2조" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-violet-50 hover:text-violet-600 transition-all">2조</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleSortOrder()" id="sort-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+                        <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+                        <span id="sort-label">최신순</span>
+                    </button>
+                    <button onclick="copySummaryToClipboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>카톡 공유용 복사</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 추천곡 카드 리스트 컨테이너 -->
+            <div id="song-list-container" class="space-y-3">
+                <!-- 자바스크립트로 동적 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 푸터 -->
+        <footer class="text-center text-xs text-slate-400 pb-6">
+            위드합창단 제7회 정기연주회 준비위원회 · 문의사항은 운영진에게 말씀해 주세요.
+        </footer>
+    </div>
+
+    <!-- 제출 완료 및 안내 커스텀 모달 -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl fade-in">
+            <div id="modal-icon-box" class="w-14 h-14 mx-auto mb-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="check" class="w-8 h-8"></i>
+            </div>
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900">추천곡이 등록되었습니다!</h3>
+            <p id="modal-desc" class="text-sm text-slate-600 mt-2 leading-relaxed">
+                소중한 곡을 추천해 주셔서 감사합니다.<br>다른 곡도 추가로 추천하실 수 있습니다.
+            </p>
+            <div class="mt-6 grid grid-cols-2 gap-2.5">
+                <button onclick="closeModal(false)" class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors">
+                    추가 등록하기
+                </button>
+                <button onclick="closeModal(true)" class="py-2.5 px-4 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors">
+                    접수 목록 확인
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 단원 공유 링크 모달 -->
+    <div id="share-modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 text-left shadow-xl fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2 text-indigo-600 font-bold text-base">
+                    <i data-lucide="share-2" class="w-5 h-5"></i>
+                    <span>단원 공유용 링크 및 공지</span>
+                </div>
+                <button type="button" onclick="closeShareModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                아래 주소나 단톡방 공지 멘트를 복사해 단원들에게 전달해 주세요. 모든 단원의 추천곡과 하트 수가 실시간으로 동기화됩니다!
+            </p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">현재 페이지 접속 링크</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="share-url-input" readonly class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 focus:outline-none">
+                        <button type="button" onclick="copyShareUrl()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex-shrink-0 transition-colors">
+                            링크 복사
+                        </button>
+                    </div>
+                </div>
+                <div class="pt-2 border-t border-slate-100">
+                    <button type="button" onclick="copyKakaoNotice()" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>카카오톡 공지 멘트 + 링크 한 번에 복사</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-2">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-text">복사되었습니다.</span>
+    </div>
+
+    <!-- 본인 등록곡 삭제 확인 커스텀 모달 -->
+    <div id="delete-modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl fade-in">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+                <i data-lucide="trash-2" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">추천곡을 삭제할까요?</h3>
+            <p id="delete-modal-desc" class="text-sm text-slate-600 mt-2 leading-relaxed">
+                삭제한 추천곡과 받은 하트 수는 복구할 수 없습니다.
+            </p>
+            <div class="mt-6 grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeDeleteModal()" class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors">
+                    취소
+                </button>
+                <button type="button" id="confirm-delete-btn" onclick="confirmDeleteSong()" class="py-2.5 px-4 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition-colors">
+                    삭제하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 환경 변수 기반 Firebase 설정
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'with-choir-song-request';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let recommendedSongs = [];
+        let currentFilter = 'ALL';
+        let currentSort = 'LATEST';
+        let currentAttachedFile = null;
+        let currentAttachedFileDataUrl = null;
+        let isCloudConnected = false;
+        let pendingDeleteSongId = null;
+        // 오프라인/로컬 환경용 세션 내 본인 등록곡 ID 보관
+        const localMySongIds = new Set();
+
+        // 초기 아이콘 렌더링
+        lucide.createIcons();
+
+        // 상단 탭 전환 (전역 바인딩)
+        window.switchTab = function(tab) {
+            const viewForm = document.getElementById('view-form');
+            const viewList = document.getElementById('view-list');
+            const tabForm = document.getElementById('tab-form');
+            const tabList = document.getElementById('tab-list');
+
+            if (tab === 'form') {
+                viewForm.classList.remove('hidden');
+                viewList.classList.add('hidden');
+                tabForm.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm";
+                tabList.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100";
+            } else {
+                viewForm.classList.add('hidden');
+                viewList.classList.remove('hidden');
+                tabList.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm";
+                tabForm.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100";
+                renderSongList();
+            }
+            lucide.createIcons();
+        };
+
+        // 공유 모달 열기/닫기 및 복사 함수 (전역 바인딩)
+        window.openShareModal = function() {
+            const urlInput = document.getElementById('share-url-input');
+            if (urlInput) {
+                urlInput.value = window.location.href;
+            }
+            const modal = document.getElementById('share-modal-overlay');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeShareModal = function() {
+            const modal = document.getElementById('share-modal-overlay');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        function copyTextSafe(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('복사에 실패했습니다. 직접 복사해 주세요.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        window.copyShareUrl = function() {
+            copyTextSafe(window.location.href, '접속 링크가 복사되었습니다!');
+        };
+
+        window.copyKakaoNotice = function() {
+            const notice = `[제7회 정기연주회 혼성중창 추천곡 접수 안내 🎶]\n\n조별 추가 1곡 선정을 위한 추천곡을 받습니다!\n아래 링크에서 소속 조(1조/2조)를 선택해 추천곡을 등록하고, 마음에 드는 곡에 하트(♥)도 눌러주세요!\n\n- 추천 기간: 12월 19일 ~ 12월 31일\n- 접수 링크: ${window.location.href}`;
+            copyTextSafe(notice, '카카오톡 공지 멘트와 링크가 복사되었습니다!');
+        };
+
+        // 조별 필터링 (전역 바인딩)
+        window.filterSongs = function(team) {
+            currentFilter = team;
+            ['ALL', '1조', '2조'].forEach(key => {
+                const btn = document.getElementById(`filter-${key}`);
+                if (!btn) return;
+                if (key === team) {
+                    btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white transition-all";
+                } else {
+                    btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all";
+                }
+            });
+            renderSongList();
+        };
+
+        // 정렬 순서 토글 (전역 바인딩)
+        window.toggleSortOrder = function() {
+            currentSort = currentSort === 'LATEST' ? 'LIKES' : 'LATEST';
+            const label = document.getElementById('sort-label');
+            if (label) {
+                label.textContent = currentSort === 'LATEST' ? '최신순' : '하트 많은순';
+            }
+            renderSongList();
+        };
+
+        // 등록 완료 모달 닫기 (전역 바인딩)
+        window.closeModal = function(goToList) {
+            const modal = document.getElementById('modal-overlay');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (goToList) {
+                window.switchTab('list');
+            }
+        };
+
+        // 첨부 파일 초기화 (전역 바인딩)
+        window.clearFile = function(event) {
+            if (event) event.stopPropagation();
+            const fileInput = document.getElementById('scoreFile');
+            if (fileInput) fileInput.value = '';
+            currentAttachedFile = null;
+            currentAttachedFileDataUrl = null;
+            document.getElementById('file-selected-state').classList.add('hidden');
+            document.getElementById('file-empty-state').classList.remove('hidden');
+        };
+
+        // 유튜브 URL에서 Video ID 추출
+        function extractYoutubeVideoId(url) {
+            if (!url) return null;
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regExp);
+            return (match && match[1]) ? match[1] : null;
+        }
+
+        // 유튜브 입력 시 실시간 썸네일 미리보기
+        document.getElementById('youtubeUrl').addEventListener('input', function(e) {
+            const url = e.target.value.trim();
+            const videoId = extractYoutubeVideoId(url);
+            const previewBox = document.getElementById('youtube-preview');
+            if (videoId) {
+                document.getElementById('youtube-thumb').src = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+                document.getElementById('youtube-link-text').textContent = url;
+                previewBox.classList.remove('hidden');
+                document.getElementById('error-youtubeUrl').classList.add('hidden');
+            } else {
+                previewBox.classList.add('hidden');
+            }
+        });
+
+        // 악보 파일 선택 핸들러
+        document.getElementById('scoreFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 750 * 1024) {
+                showToast('실시간 공유를 위해 700KB 이하 파일 업로드를 권장합니다.');
+            }
+            currentAttachedFile = file;
+            document.getElementById('selected-file-name').textContent = file.name;
+            document.getElementById('selected-file-size').textContent = (file.size / 1024).toFixed(1) + ' KB';
+            document.getElementById('file-empty-state').classList.add('hidden');
+            document.getElementById('file-selected-state').classList.remove('hidden');
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                currentAttachedFileDataUrl = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function updateBadgeCount() {
+            const badge = document.getElementById('total-badge');
+            if (badge) badge.textContent = recommendedSongs.length;
+        }
+
+        // Firebase 초기화 및 인증
+        async function initFirebase() {
+            if (!firebaseConfig) return;
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        isCloudConnected = true;
+                        subscribeToSongs();
+                    }
+                });
+            } catch (err) {
+                console.error("Firebase 초기화 실패 (로컬 모드로 동작):", err);
+                isCloudConnected = false;
+            }
+        }
+        initFirebase();
+
+        // 실시간 데이터 구독 (RULE 1, RULE 2 준수)
+        function subscribeToSongs() {
+            if (!db || !currentUser) return;
+            const songsCol = collection(db, 'artifacts', appId, 'public', 'data', 'songs');
+            onSnapshot(songsCol, (snapshot) => {
+                const items = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const likedBy = Array.isArray(data.likedBy) ? data.likedBy : [];
+                    items.push({
+                        id: docSnap.id,
+                        ...data,
+                        likes: likedBy.length,
+                        isLiked: currentUser ? likedBy.includes(currentUser.uid) : false
+                    });
+                });
+                recommendedSongs = items;
+                updateBadgeCount();
+                renderSongList();
+            }, (error) => {
+                console.error("실시간 목록 조회 오류:", error);
+            });
+        }
+
+        // 추천곡 등록 폼 제출 핸들러
+        document.getElementById('songForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const selectedTeamEl = document.querySelector('input[name="team"]:checked');
+            const recommenderVal = document.getElementById('recommender').value.trim();
+            const songTitleVal = document.getElementById('songTitle').value.trim();
+            const youtubeUrlVal = document.getElementById('youtubeUrl').value.trim();
+            const commentVal = document.getElementById('comment').value.trim();
+            const videoId = extractYoutubeVideoId(youtubeUrlVal);
+
+            let hasError = false;
+            if (!selectedTeamEl) {
+                document.getElementById('error-team').classList.remove('hidden');
+                hasError = true;
+            } else {
+                document.getElementById('error-team').classList.add('hidden');
+            }
+
+            if (!songTitleVal) {
+                document.getElementById('error-songTitle').classList.remove('hidden');
+                hasError = true;
+            } else {
+                document.getElementById('error-songTitle').classList.add('hidden');
+            }
+
+            if (!videoId) {
+                document.getElementById('error-youtubeUrl').classList.remove('hidden');
+                hasError = true;
+            } else {
+                document.getElementById('error-youtubeUrl').classList.add('hidden');
+            }
+
+            if (hasError) return;
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70');
+
+            const payload = {
+                authorId: currentUser ? currentUser.uid : 'local-user',
+                team: selectedTeamEl.value,
+                recommender: recommenderVal || '익명 단원',
+                songTitle: songTitleVal,
+                youtubeUrl: youtubeUrlVal,
+                videoId: videoId,
+                fileName: currentAttachedFile ? currentAttachedFile.name : null,
+                fileDataUrl: currentAttachedFileDataUrl || null,
+                comment: commentVal,
+                likedBy: [],
+                createdAtMs: Date.now(),
+                createdAt: new Date().toLocaleDateString('ko-KR')
+            };
+
+            try {
+                if (isCloudConnected && db && currentUser) {
+                    const songsCol = collection(db, 'artifacts', appId, 'public', 'data', 'songs');
+                    await addDoc(songsCol, payload);
+                } else {
+                    const newLocalId = 'local-' + Date.now();
+                    localMySongIds.add(newLocalId);
+                    recommendedSongs.unshift({
+                        id: newLocalId,
+                        ...payload,
+                        isMine: true,
+                        likes: 0,
+                        isLiked: false
+                    });
+                    updateBadgeCount();
+                }
+
+                this.reset();
+                window.clearFile();
+                document.getElementById('youtube-preview').classList.add('hidden');
+
+                const modal = document.getElementById('modal-overlay');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } catch (err) {
+                console.error("저장 실패:", err);
+                showToast('등록 중 오류가 발생했습니다. 다시 시도해 주세요.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-70');
+            }
+        });
+// ... existing code ... -->
+        // 하트(좋아요) 실시간 토글 함수
+        window.toggleLike = async function(id) {
+            const target = recommendedSongs.find(item => item.id === id);
+            if (!target) return;
+
+            if (isCloudConnected && db && currentUser && !String(id).startsWith('sample-')) {
+                const songRef = doc(db, 'artifacts', appId, 'public', 'data', 'songs', id);
+                try {
+                    if (target.isLiked) {
+                        await updateDoc(songRef, { likedBy: arrayRemove(currentUser.uid) });
+                    } else {
+                        await updateDoc(songRef, { likedBy: arrayUnion(currentUser.uid) });
+                    }
+                } catch (err) {
+                    console.error("하트 반영 오류:", err);
+                    showToast("하트 반영 중 오류가 발생했습니다.");
+                }
+            } else {
+                target.isLiked = !target.isLiked;
+                target.likes += target.isLiked ? 1 : -1;
+                renderSongList(id);
+            }
+        };
+
+        // 본인 등록곡 삭제 모달 열기 (작성자 검증 포함)
+        window.requestDeleteSong = function(id) {
+            const target = recommendedSongs.find(item => item.id === id);
+            if (!target) return;
+
+            const isOwner = (isCloudConnected && currentUser && target.authorId === currentUser.uid) || localMySongIds.has(id);
+            if (!isOwner) {
+                showToast('본인이 등록한 추천곡만 삭제할 수 있습니다.');
+                return;
+            }
+
+            pendingDeleteSongId = id;
+            const descEl = document.getElementById('delete-modal-desc');
+            descEl.innerHTML = `<strong class="text-slate-800">"${escapeHtml(target.songTitle)}"</strong> 곡을 삭제할까요?<br>삭제된 곡과 받은 하트는 복구할 수 없습니다.`;
+
+            const modal = document.getElementById('delete-modal-overlay');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeDeleteModal = function() {
+            pendingDeleteSongId = null;
+            const modal = document.getElementById('delete-modal-overlay');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.confirmDeleteSong = async function() {
+            if (!pendingDeleteSongId) return;
+            const id = pendingDeleteSongId;
+            const target = recommendedSongs.find(item => item.id === id);
+
+            if (!target) {
+                window.closeDeleteModal();
+                return;
+            }
+
+            // 최종 작성자 본인 여부 재확인
+            const isOwner = (isCloudConnected && currentUser && target.authorId === currentUser.uid) || localMySongIds.has(id);
+            if (!isOwner) {
+                window.closeDeleteModal();
+                showToast('본인이 등록한 추천곡만 삭제할 수 있습니다.');
+                return;
+            }
+
+            const confirmBtn = document.getElementById('confirm-delete-btn');
+            confirmBtn.disabled = true;
+            confirmBtn.classList.add('opacity-70');
+
+            try {
+                if (isCloudConnected && db && currentUser && !String(id).startsWith('local-')) {
+                    const songRef = doc(db, 'artifacts', appId, 'public', 'data', 'songs', id);
+                    await deleteDoc(songRef);
+                } else {
+                    localMySongIds.delete(id);
+                    recommendedSongs = recommendedSongs.filter(item => item.id !== id);
+                    updateBadgeCount();
+                    renderSongList();
+                }
+                showToast('등록한 추천곡이 삭제되었습니다.');
+            } catch (err) {
+                console.error("삭제 오류:", err);
+                showToast('삭제 중 오류가 발생했습니다. 다시 시도해 주세요.');
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.classList.remove('opacity-70');
+                window.closeDeleteModal();
+            }
+        };
+
+        function renderSongList(animatedId = null) {
+            const container = document.getElementById('song-list-container');
+            if (!container) return;
+
+            let filtered = recommendedSongs.filter(item => currentFilter === 'ALL' || item.team === currentFilter);
+            if (currentSort === 'LIKES') {
+                filtered = [...filtered].sort((a, b) => b.likes - a.likes || b.createdAtMs - a.createdAtMs);
+            } else {
+                filtered = [...filtered].sort((a, b) => b.createdAtMs - a.createdAtMs);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+                        <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+                            <i data-lucide="music-2" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700">아직 등록된 추천곡이 없습니다.</p>
+                        <p class="text-xs text-slate-400">상단 '추천곡 등록하기' 탭에서 첫 번째 곡을 추천해 보세요!</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const badgeStyle = item.team === '1조'
+                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                    : 'bg-violet-50 text-violet-700 border-violet-200';
+                const likeBtnStyle = item.isLiked
+                    ? 'bg-rose-50 border-rose-200 text-rose-600'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50';
+                const heartIconClass = item.isLiked ? 'fill-rose-500 text-rose-500' : '';
+                const popAnimationClass = (animatedId === item.id && item.isLiked) ? 'heart-pop' : '';
+                const isOwner = Boolean((isCloudConnected && currentUser && item.authorId === currentUser.uid) || localMySongIds.has(item.id));
+
+                const ownerBadge = isOwner
+                    ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">내 등록곡</span>`
+                    : '';
+
+                const deleteButton = isOwner
+                    ? `<button type="button" onclick="requestDeleteSong('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-slate-200 bg-white text-slate-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 text-xs font-semibold transition-all flex-shrink-0" title="내가 등록한 곡 삭제">
+                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                         <span>삭제</span>
+                       </button>`
+                    : '';
+
+                const scoreBadge = item.fileName
+                    ? (item.fileDataUrl
+                        ? `<a href="${item.fileDataUrl}" download="${escapeHtml(item.fileName)}" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">
+                             <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                             <span class="max-w-[140px] truncate">${escapeHtml(item.fileName)}</span>
+                           </a>`
+                        : `<span class="inline-flex items-center gap-1 text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                             <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                             <span>${escapeHtml(item.fileName)}</span>
+                           </span>`)
+                    : `<span class="text-xs text-slate-400">첨부 악보 없음</span>`;
+
+                const thumbUrl = item.videoId
+                    ? `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg`
+                    : '';
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs hover:border-slate-300 transition-all">
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            ${thumbUrl ? `
+                            <a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="sm:w-36 h-24 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0 relative group block">
+                                <img src="${thumbUrl}" alt="${escapeHtml(item.songTitle)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                                <div class="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <div class="w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center shadow">
+                                        <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+                                    </div>
+                                </div>
+                            </a>` : ''}
+                            <div class="flex-1 min-w-0 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold border ${badgeStyle}">${item.team}</span>
+                                            <span class="text-xs text-slate-500 font-medium">${escapeHtml(item.recommender)}</span>
+                                            ${ownerBadge}
+                                        </div>
+                                        <span class="text-[11px] text-slate-400 flex-shrink-0">${item.createdAt}</span>
+                                    </div>
+                                    <div class="flex items-start justify-between gap-2">
+                                        <h3 class="text-base font-bold text-slate-900 break-words">${escapeHtml(item.songTitle)}</h3>
+                                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                                            ${deleteButton}
+                                            <button type="button" onclick="toggleLike('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition-all active:scale-95 ${likeBtnStyle}" title="이 곡 추천하기">
+                                                <i data-lucide="heart" class="w-3.5 h-3.5 ${heartIconClass} ${popAnimationClass}"></i>
+                                                <span>${item.likes}</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    ${item.comment ? `<p class="text-xs text-slate-600 mt-1.5 bg-slate-50 p-2.5 rounded-lg border border-slate-100">${escapeHtml(item.comment)}</p>` : ''}
+                                </div>
+
+                                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                    <a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700">
+                                        <i data-lucide="youtube" class="w-4 h-4"></i>
+                                        <span>유튜브에서 듣기</span>
+                                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                                    </a>
+                                    <div>${scoreBadge}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        window.copySummaryToClipboard = function() {
+            if (recommendedSongs.length === 0) {
+                showToast('복사할 추천곡 목록이 없습니다.');
+                return;
+            }
+
+            let text = `[위드합창단 7회 정기연주회 혼성중창 추천곡 현황]\n\n`;
+            ['1조', '2조'].forEach(team => {
+                const teamSongs = recommendedSongs
+                    .filter(s => s.team === team)
+                    .sort((a, b) => b.likes - a.likes);
+                text += `■ ${team} (${teamSongs.length}곡)\n`;
+                if (teamSongs.length === 0) {
+                    text += `- 등록된 추천곡 없음\n`;
+                } else {
+                    teamSongs.forEach((s, idx) => {
+                        text += `${idx + 1}. ${s.songTitle} (${s.recommender}) [♥ ${s.likes}]\n   링크: ${s.youtubeUrl}\n   악보: ${s.fileName ? s.fileName : '없음'}\n`;
+                    });
+                }
+                text += `\n`;
+            });
+
+            copyTextSafe(text.trim(), '카카오톡 공유용 목록이 클립보드에 복사되었습니다!');
+        };
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = message;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
